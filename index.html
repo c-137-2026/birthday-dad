@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7efe1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="给老爸的一份生日小惊喜：拆礼物、吹蜡烛、许个愿。">
+  <title>老爸，生日快乐 🎂</title>
+  <style>
+    /* ========== 基础 ========== */
+    :root {
+      --ink: #24354b;
+      --ink-soft: #536273;
+      --accent: #b5522f;
+      --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, "Times New Roman", serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --ease-bounce: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 280px;
+      min-height: 100vh;
+      color: var(--ink);
+      background: #f7efe0;
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body.is-locked { overflow: hidden; }
+
+    button {
+      padding: 0;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    [hidden] { display: none !important; }
+
+    ::selection { color: var(--ink); background: #ecd2a6; }
+
+    .btn:focus-visible,
+    .btn-ghost:focus-visible,
+    .cake-button:focus-visible,
+    .wish-close:focus-visible {
+      outline: 3px solid #3f6f61;
+      outline-offset: 4px;
+    }
+
+    /* ========== 背景 ========== */
+    .page-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 10% 4%, rgba(228, 186, 120, .58), transparent 34%),
+        radial-gradient(circle at 94% 12%, rgba(196, 144, 89, .28), transparent 30%),
+        radial-gradient(circle at 5% 84%, rgba(133, 169, 150, .34), transparent 32%),
+        radial-gradient(circle at 96% 90%, rgba(48, 76, 105, .16), transparent 36%),
+        linear-gradient(180deg, #fcf7ec 0%, #f8efdf 50%, #f1e5d3 100%);
+    }
+
+    .page-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(53, 74, 98, .13) 1.1px, transparent 1.3px);
+      background-size: 24px 24px;
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .6), rgba(0, 0, 0, .12) 55%, transparent);
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, .6), rgba(0, 0, 0, .12) 55%, transparent);
+    }
+
+    .page-bg::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -42vmax;
+      width: 76vmax;
+      height: 76vmax;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(225, 183, 118, .42), transparent 68%);
+      transform: translateX(-50%);
+    }
+
+    /* ========== 拆礼物开场 ========== */
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(233, 190, 119, .58), transparent 34%),
+        radial-gradient(circle at 92% 14%, rgba(185, 128, 82, .24), transparent 30%),
+        radial-gradient(circle at 8% 92%, rgba(131, 166, 148, .4), transparent 34%),
+        linear-gradient(160deg, #fcf7ec 0%, #f6ecdc 55%, #eddfcd 100%);
+      transition: opacity .36s ease .38s, visibility 0s linear .74s;
+    }
+
+    .gate.is-opening {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gate-card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 430px);
+      margin: auto;
+      padding: clamp(22px, 6vw, 34px) clamp(20px, 6vw, 34px) clamp(24px, 6vw, 32px);
+      text-align: center;
+      background: rgba(255, 251, 242, .9);
+      border: 1px solid rgba(255, 255, 255, .86);
+      border-radius: 30px;
+      outline: 1px solid rgba(190, 148, 89, .38);
+      outline-offset: -9px;
+      box-shadow:
+        0 30px 80px rgba(47, 62, 82, .18),
+        inset 0 1px 0 rgba(255, 255, 255, .9);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      transition: transform .4s ease .36s, opacity .35s ease .36s;
+    }
+
+    .gate.is-opening .gate-card {
+      opacity: 0;
+      transform: translateY(14px) scale(.97);
+    }
+
+    .gate-eyebrow {
+      margin: 0 0 2px;
+      color: #9a6a42;
+      font-family: Georgia, "Times New Roman", var(--font-display);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-indent: .22em;
+      text-transform: uppercase;
+    }
+
+    .gift-scene {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      width: 100%;
+      height: clamp(180px, 48vw, 204px);
+      margin: 2px auto 12px;
+    }
+
+    .gift-glow {
+      position: absolute;
+      left: 50%;
+      bottom: -4px;
+      width: 208px;
+      height: 208px;
+      max-width: 86vw;
+      max-height: 86vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(233, 190, 119, .66) 0, rgba(233, 190, 119, .2) 48%, transparent 70%);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .gift {
+      position: relative;
+      z-index: 2;
+      display: block;
+      flex: none;
+      width: 162px;
+      height: 170px;
+      margin-bottom: 10px;
+      transform-origin: 50% 100%;
+      animation: gift-bob 2.8s ease-in-out infinite;
+    }
+
+    .gift-shadow {
+      position: absolute;
+      left: 10%;
+      bottom: 2px;
+      width: 80%;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(53, 43, 36, .24);
+      filter: blur(5px);
+      transition: transform .4s ease, opacity .4s ease;
+    }
+
+    .gift-body {
+      position: absolute;
+      left: 9px;
+      bottom: 12px;
+      z-index: 2;
+      display: block;
+      width: 144px;
+      height: 92px;
+      overflow: hidden;
+      border-radius: 12px 12px 20px 20px;
+      background:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, .055) 0 1px, transparent 1px 13px),
+        linear-gradient(140deg, #304c6d 0%, #223a58 55%, #192d46 100%);
+      box-shadow:
+        inset -12px -8px 0 rgba(6, 18, 34, .2),
+        inset 8px 6px 0 rgba(255, 255, 255, .08),
+        0 16px 24px rgba(23, 39, 61, .3);
+    }
+
+    .gift-body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 26px;
+      height: 100%;
+      background: linear-gradient(90deg, #c18c38, #f0d18a 46%, #d4a34c);
+      box-shadow: inset 3px 0 0 rgba(255, 255, 255, .26), inset -3px 0 0 rgba(110, 70, 20, .2);
+      transform: translateX(-50%);
+    }
+
+    .gift-body::after {
+      content: "";
+      position: absolute;
+      top: -26%;
+      left: -34%;
+      width: 46%;
+      height: 154%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .17), transparent);
+      transform: rotate(18deg);
+      animation: gift-shine 3.4s ease-in-out infinite;
+    }
+
+    .gift-tag {
+      position: absolute;
+      right: 9px;
+      bottom: 12px;
+      z-index: 3;
+      padding: 4px 8px 3px;
+      border-radius: 8px 8px 8px 2px;
+      color: #6d4a30;
+      background: #f8ead2;
+      border: 1px solid rgba(177, 129, 65, .24);
+      box-shadow: 0 3px 8px rgba(63, 42, 24, .18);
+      font-family: Georgia, "Times New Roman", var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: .04em;
+      transform: rotate(-5deg);
+    }
+
+    .gift-lid {
+      position: absolute;
+      left: 0;
+      bottom: 100px;
+      z-index: 4;
+      display: block;
+      width: 162px;
+      height: 32px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #3d5c7f 0%, #2b4668 60%, #213a59 100%);
+      box-shadow:
+        0 5px 0 rgba(13, 27, 44, .22),
+        inset 0 2px 0 rgba(255, 255, 255, .17),
+        inset 0 -1px 0 rgba(211, 160, 80, .38);
+      transform-origin: 35% 90%;
+    }
+
+    .gift-lid::before {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      width: 26px;
+      height: calc(100% + 4px);
+      border-radius: 3px;
+      background: linear-gradient(90deg, #c18c38, #f1d590 48%, #d4a34c);
+      transform: translateX(-50%);
+    }
+
+    .gift-bow {
+      position: absolute;
+      left: 50%;
+      bottom: 15px;
+      z-index: 3;
+      display: block;
+      width: 92px;
+      height: 54px;
+      transform: translateX(-50%);
+    }
+
+    .bow-loop {
+      position: absolute;
+      top: 5px;
+      display: block;
+      width: 37px;
+      height: 23px;
+      border-radius: 62% 38% 55% 45% / 66% 54% 46% 34%;
+      background: linear-gradient(140deg, #f4dc9f 0%, #dcaa54 55%, #b98534 100%);
+      box-shadow: inset -4px -3px 0 rgba(95, 60, 16, .18);
+    }
+
+    .bow-left {
+      left: 6px;
+      transform: rotate(-21deg);
+    }
+
+    .bow-right {
+      right: 6px;
+      border-radius: 38% 62% 45% 55% / 54% 66% 34% 46%;
+      transform: rotate(21deg);
+    }
+
+    .bow-tail {
+      position: absolute;
+      top: 20px;
+      display: block;
+      width: 10px;
+      height: 29px;
+      border-radius: 3px 3px 5px 5px;
+      background: linear-gradient(180deg, #dcae58, #b78534);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+      transform-origin: 50% 0;
+    }
+
+    .tail-left {
+      left: 34px;
+      transform: rotate(22deg);
+    }
+
+    .tail-right {
+      right: 34px;
+      transform: rotate(-22deg);
+    }
+
+    .bow-knot {
+      position: absolute;
+      top: 13px;
+      left: 50%;
+      display: block;
+      width: 19px;
+      height: 19px;
+      border-radius: 45%;
+      background: radial-gradient(circle at 35% 30%, #f8e3b3, #dbaa52 55%, #b07b2d 100%);
+      box-shadow: 0 2px 4px rgba(92, 58, 19, .24);
+      transform: translateX(-50%) rotate(4deg);
+    }
+
+    .gate-float {
+      position: absolute;
+      z-index: 1;
+      display: block;
+      pointer-events: none;
+      line-height: 1;
+      animation: gate-float 4.6s ease-in-out infinite;
+    }
+
+    .gate-spark {
+      color: #d2a04b;
+      text-shadow: 0 2px 8px rgba(210, 160, 75, .3);
+    }
+
+    .gate-tie {
+      width: 16px;
+      height: 32px;
+      background: linear-gradient(160deg, #c36441, #984127);
+      clip-path: polygon(32% 0, 68% 0, 59% 15%, 86% 100%, 50% 82%, 14% 100%, 41% 15%);
+      filter: drop-shadow(0 3px 4px rgba(81, 44, 27, .2));
+    }
+
+    .gift-spark-a {
+      top: 8%;
+      right: 21%;
+      font-size: 20px;
+      animation-delay: -1.5s;
+    }
+
+    .gift-spark-b {
+      top: 63%;
+      left: 10%;
+      font-size: 15px;
+      color: #86a68f;
+      animation-delay: -3.1s;
+    }
+
+    .gift-spark-c {
+      top: 11%;
+      left: 25%;
+      font-size: 13px;
+      color: #c28761;
+      animation-delay: -.3s;
+    }
+
+    .gift-tie-a {
+      top: 36%;
+      right: 13%;
+      transform: rotate(14deg);
+      animation-delay: -2.2s;
+    }
+
+    .gate.is-opening .gift {
+      animation: gift-hop .7s var(--ease-bounce);
+    }
+
+    .gate.is-opening .gift-lid {
+      animation: lid-fly .8s var(--ease-bounce) forwards;
+    }
+
+    .gate.is-opening .gift-shadow {
+      opacity: .5;
+      transform: scale(.82);
+    }
+
+    .gate-title {
+      margin: 2px 0 9px;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: clamp(1.55rem, 6.4vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: .02em;
+      line-height: 1.38;
+    }
+
+    .gate-title span {
+      color: var(--accent);
+      text-shadow: 0 3px 0 #efdcc1;
+    }
+
+    .gate-copy {
+      margin: 0 0 22px;
+      color: var(--ink-soft);
+      font-size: clamp(.98rem, 4.2vw, 1.05rem);
+      letter-spacing: .06em;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 58px;
+      padding: 0 28px;
+      overflow: hidden;
+      border-radius: 999px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      line-height: 1.2;
+      isolation: isolate;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+
+    .btn-primary {
+      color: #fff8e9;
+      background: linear-gradient(135deg, #314e70 0%, #223b59 56%, #182d47 100%);
+      box-shadow:
+        0 10px 0 rgba(13, 27, 44, .16),
+        0 18px 32px rgba(26, 45, 69, .26),
+        inset 0 2px 0 rgba(255, 255, 255, .16),
+        inset 0 0 0 1px rgba(224, 184, 113, .2);
+      text-shadow: 0 1px 0 rgba(5, 15, 28, .3);
+    }
+
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 228, 176, .24) 45%, transparent 62%);
+      transform: translateX(-125%);
+      animation: button-shine 3.8s ease-in-out infinite;
+    }
+
+    .gate-btn {
+      width: min(100%, 300px);
+      min-height: 60px;
+    }
+
+    .btn-primary:active,
+    .btn-soft:active {
+      transform: translateY(2px) scale(.98);
+      box-shadow: 0 5px 0 rgba(13, 27, 44, .14), 0 10px 18px rgba(26, 45, 69, .2);
+    }
+
+    .btn-emoji {
+      display: inline-block;
+      font-size: 1.24em;
+      line-height: 1;
+      transform-origin: 50% 80%;
+      animation: emoji-wiggle 2.3s ease-in-out infinite;
+    }
+
+    .gate-hint {
+      margin: 14px 0 0;
+      color: #87715c;
+      font-size: 13px;
+      letter-spacing: .06em;
+    }
+
+    /* ========== 主页面 ========== */
+    .party {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 760px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: 0 16px calc(28px + var(--safe-bottom));
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .6s ease, transform .6s ease, visibility 0s linear .6s;
+    }
+
+    .party.is-revealed {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition: opacity .6s ease, transform .6s ease;
+    }
+
+    .deco {
+      position: absolute;
+      z-index: 0;
+      display: block;
+      color: #bca078;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      line-height: 1;
+      opacity: .72;
+      pointer-events: none;
+      animation: float-soft 6s ease-in-out infinite;
+    }
+
+    .deco-a {
+      top: 88px;
+      left: 3%;
+      color: #cfa254;
+      font-size: 21px;
+      animation-delay: -1.4s;
+    }
+
+    .deco-b {
+      top: 198px;
+      right: 4%;
+      color: #bc7c5d;
+      font-size: 28px;
+      transform: rotate(14deg);
+      animation-delay: -3s;
+    }
+
+    .deco-c {
+      top: 43%;
+      left: 2%;
+      color: #8ea893;
+      font-size: 20px;
+      animation-delay: -4.2s;
+    }
+
+    .deco-d {
+      top: 60%;
+      right: 2%;
+      color: #7f91a3;
+      font-size: 19px;
+      transform: rotate(-12deg);
+      animation-delay: -.6s;
+    }
+
+    .hero {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: calc(30px + var(--safe-top)) 6px 0;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      padding: 7px 14px;
+      border: 1px solid rgba(189, 148, 90, .42);
+      border-radius: 999px;
+      color: #34495f;
+      background: rgba(255, 251, 243, .78);
+      box-shadow:
+        0 8px 24px rgba(42, 58, 78, .09),
+        inset 0 1px 0 #fff;
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      line-height: 1.3;
+    }
+
+    .badge-star {
+      color: #cfa050;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .hero-kicker {
+      margin: clamp(18px, 5vw, 26px) 0 2px;
+      color: #9b6a44;
+      font-family: Georgia, "Times New Roman", var(--font-display);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .26em;
+      line-height: 1.6;
+      text-indent: .26em;
+      text-transform: uppercase;
+    }
+
+    .headline {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -.015em;
+      outline: none;
+    }
+
+    .headline .line { display: block; }
+
+    .headline .line-one {
+      margin-bottom: 1px;
+      color: #9a583a;
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 8vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: .15em;
+      line-height: 1.24;
+      text-indent: .15em;
+    }
+
+    .headline .line-two {
+      padding-bottom: .06em;
+      color: #223a57;
+      font-family: var(--font-display);
+      font-size: clamp(3.05rem, 13.4vw, 4.9rem);
+      line-height: 1.12;
+      letter-spacing: .005em;
+      white-space: nowrap;
+      text-shadow:
+        0 3px 0 #f1e1c8,
+        0 14px 28px rgba(35, 51, 73, .16);
+    }
+
+    .hero-copy {
+      max-width: 25em;
+      margin: clamp(13px, 3.5vw, 19px) auto 0;
+      color: var(--ink-soft);
+      font-size: clamp(1rem, 4.35vw, 1.125rem);
+      letter-spacing: .04em;
+      line-height: 1.9;
+      text-wrap: balance;
+    }
+
+    /* ========== 蛋糕卡片 ========== */
+    .cake-card {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 500px);
+      margin: clamp(20px, 5vw, 32px) auto 0;
+      padding: 16px clamp(14px, 4.5vw, 28px) clamp(20px, 5vw, 28px);
+      border: 1px solid rgba(199, 160, 102, .5);
+      border-radius: clamp(24px, 6vw, 32px);
+      outline: 1px solid rgba(197, 160, 106, .25);
+      outline-offset: -8px;
+      background: linear-gradient(180deg, rgba(255, 251, 243, .98) 0%, rgba(250, 241, 227, .96) 100%);
+      box-shadow:
+        0 24px 60px rgba(41, 57, 78, .14),
+        inset 0 3px 0 rgba(255, 255, 255, .86);
+      text-align: center;
+    }
+
+    .bunting {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: clamp(7px, 2.2vw, 14px);
+      height: 24px;
+      margin: 0 auto;
+      padding: 0 8px;
+    }
+
+    .bunting::before {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 3%;
+      right: 3%;
+      height: 8px;
+      border-bottom: 1.5px solid rgba(150, 112, 70, .35);
+      border-radius: 50%;
+    }
+
+    .bunting i {
+      position: relative;
+      display: block;
+      flex: none;
+      width: 0;
+      height: 0;
+      margin-top: 4px;
+      border-top: 16px solid var(--flag, #2e4a69);
+      border-right: 9px solid transparent;
+      border-left: 9px solid transparent;
+      filter: drop-shadow(0 2px 1px rgba(62, 42, 26, .16));
+      transform: rotate(var(--tilt, 0deg));
+      transform-origin: 50% 0;
+      animation: flag-sway 3.4s ease-in-out infinite;
+      animation-delay: var(--d, 0s);
+    }
+
+    .cake-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2px;
+      padding: 2px 0 0;
+    }
+
+    .cake::before {
+      content: "";
+      position: absolute;
+      top: 47%;
+      left: 50%;
+      z-index: 0;
+      width: 118%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(229, 190, 124, .46) 0%, rgba(229, 190, 124, .2) 43%, rgba(229, 190, 124, 0) 70%);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .cake-button {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: auto;
+      margin: 0;
+      border-radius: 30px;
+      background: none;
+      transition: transform .16s ease;
+    }
+
+    .cake-button:disabled { cursor: default; }
+
+    .cake-button:not(:disabled):active .cake {
+      transform: scale(.975) translateY(2px);
+    }
+
+    .cake {
+      position: relative;
+      display: block;
+      width: min(78vw, 322px);
+      width: min(78vw, 322px, 43svh);
+      aspect-ratio: 322 / 278;
+      filter: drop-shadow(0 10px 8px rgba(52, 39, 30, .08));
+      transition: transform .18s ease;
+      pointer-events: none;
+    }
+
+    /* 盘子 */
+    .cake-plate {
+      position: absolute;
+      left: 3%;
+      bottom: 0;
+      z-index: 1;
+      display: block;
+      width: 94%;
+      height: 16%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #fffdf6 0%, #f7ecd7 55%, #dfcaa8 100%);
+      box-shadow:
+        0 12px 20px rgba(65, 45, 29, .2),
+        inset 0 0 0 2px rgba(212, 172, 105, .78),
+        inset 0 0 0 5px rgba(255, 255, 255, .52),
+        inset 0 -5px 0 rgba(164, 128, 83, .2);
+    }
+
+    .cake-plate::before {
+      content: "";
+      position: absolute;
+      inset: 17% 11% auto;
+      height: 46%;
+      border: 1px solid rgba(201, 161, 101, .55);
+      border-radius: 50%;
+    }
+
+    .cake-plate::after {
+      content: "";
+      position: absolute;
+      top: 4%;
+      left: 16%;
+      width: 68%;
+      height: 30%;
+      border-radius: 50%;
+      background: rgba(56, 34, 22, .24);
+      filter: blur(5px);
+    }
+
+    /* 蛋糕层 */
+    .tier {
+      position: absolute;
+      left: 50%;
+      display: block;
+      transform: translateX(-50%);
+      box-shadow:
+        inset -12px 0 16px rgba(50, 27, 18, .13),
+        inset 12px 0 16px rgba(255, 255, 255, .11);
+    }
+
+    .tier-bottom {
+      bottom: 8%;
+      z-index: 2;
+      width: 81%;
+      height: 30%;
+      border-radius: 14px 14px 20px 20px / 12px 12px 18px 18px;
+      background: linear-gradient(180deg, #8f6048 0%, #784b36 48%, #623b2a 100%);
+    }
+
+    .tier-top {
+      bottom: 34%;
+      z-index: 4;
+      width: 61%;
+      height: 26%;
+      border-radius: 12px 12px 16px 16px / 10px 10px 14px 14px;
+      background: linear-gradient(180deg, #f4e3c5 0%, #e8cc9f 52%, #d5af76 100%);
+    }
+
+    .tier-icing {
+      position: absolute;
+      top: -12%;
+      left: -2%;
+      z-index: 3;
+      display: block;
+      width: 104%;
+      height: 28%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #fffaf0 0%, #f7e8cf 65%, #ead3b0 100%);
+      box-shadow:
+        inset 0 -3px 0 rgba(165, 122, 72, .35),
+        0 2px 2px rgba(110, 73, 38, .12);
+    }
+
+    .tier-bottom .tier-icing {
+      background: linear-gradient(180deg, #6b4533 0%, #543325 100%);
+      box-shadow:
+        inset 0 -2px 0 rgba(33, 19, 12, .25),
+        0 2px 2px rgba(40, 24, 16, .15);
+    }
+
+    .tier-drips {
+      --drip: #f6ead5;
+      position: absolute;
+      top: 4%;
+      left: 5px;
+      right: 5px;
+      z-index: 2;
+      display: block;
+      height: 18px;
+      background: radial-gradient(circle at 50% 0, var(--drip) 0 8px, transparent 8.6px) 0 0 / 18px 18px repeat-x;
+      pointer-events: none;
+    }
+
+    .tier-top .tier-drips { --drip: #c5884d; }
+
+    .tier-sprinkles {
+      position: absolute;
+      top: 34%;
+      right: 8%;
+      bottom: 17%;
+      left: 8%;
+      z-index: 1;
+      display: block;
+      background:
+        radial-gradient(circle at 12% 55%, #e7bf72 0 2.7px, transparent 3px),
+        radial-gradient(circle at 30% 76%, #f3e1c1 0 2.3px, transparent 2.6px),
+        radial-gradient(circle at 48% 42%, #c2744c 0 2.8px, transparent 3.1px),
+        radial-gradient(circle at 66% 72%, #a9c3b2 0 2.4px, transparent 2.7px),
+        radial-gradient(circle at 82% 48%, #f0d5a3 0 2.2px, transparent 2.5px);
+      opacity: .95;
+    }
+
+    .tier-top .tier-sprinkles {
+      background:
+        radial-gradient(circle at 12% 55%, #a85535 0 2.7px, transparent 3px),
+        radial-gradient(circle at 30% 76%, #6f4735 0 2.3px, transparent 2.6px),
+        radial-gradient(circle at 48% 42%, #c89144 0 2.8px, transparent 3.1px),
+        radial-gradient(circle at 66% 72%, #56705f 0 2.4px, transparent 2.7px),
+        radial-gradient(circle at 82% 48%, #a85535 0 2.2px, transparent 2.5px);
+    }
+
+    .tier-sprinkles::before,
+    .tier-sprinkles::after {
+      content: "";
+      position: absolute;
+      display: block;
+      width: 10px;
+      height: 4px;
+      border-radius: 99px;
+    }
+
+    .tier-sprinkles::before {
+      top: 28%;
+      left: 20%;
+      background: #fff5e1;
+      transform: rotate(-28deg);
+    }
+
+    .tier-sprinkles::after {
+      top: 58%;
+      right: 17%;
+      background: #dfb15e;
+      transform: rotate(34deg);
+    }
+
+    .tier-top .tier-sprinkles::after { background: #9b5538; }
+
+    .tier-pearls {
+      position: absolute;
+      bottom: -5px;
+      left: 5%;
+      z-index: 4;
+      display: block;
+      width: 90%;
+      height: 13px;
+      background: radial-gradient(circle at 50% 45%, #f8efdd 0 5px, transparent 5.4px) 0 0 / 14px 13px repeat-x;
+      filter: drop-shadow(0 2px 1px rgba(92, 65, 40, .22));
+      pointer-events: none;
+    }
+
+    .tier-bottom .tier-pearls {
+      background: radial-gradient(circle at 50% 45%, #e3b96a 0 5px, transparent 5.4px) 0 0 / 14px 13px repeat-x;
+      filter: drop-shadow(0 2px 1px rgba(40, 22, 14, .3));
+    }
+
+    .cake-stars {
+      position: absolute;
+      top: -16px;
+      left: 0;
+      z-index: 5;
+      display: block;
+      width: 100%;
+      height: 24px;
+      pointer-events: none;
+    }
+
+    .cake-star {
+      position: absolute;
+      display: block;
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(160deg, #f8df9d 0%, #d5a34c 60%, #ad7a2e 100%);
+      clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      filter: drop-shadow(0 3px 3px rgba(74, 45, 22, .28));
+    }
+
+    .cake-star-left {
+      left: 3%;
+      top: 2px;
+      transform: rotate(-12deg);
+    }
+
+    .cake-star-right {
+      right: 3%;
+      top: 0;
+      width: 16px;
+      height: 16px;
+      transform: rotate(12deg);
+    }
+
+    .cake-medallion {
+      position: absolute;
+      top: 53%;
+      left: 50%;
+      z-index: 4;
+      display: block;
+      padding: 3px 12px 2px;
+      border: 1px solid rgba(226, 182, 108, .78);
+      border-radius: 999px;
+      color: #6c3b28;
+      background: linear-gradient(180deg, #fff8e8 0%, #efdcb9 100%);
+      box-shadow:
+        0 3px 6px rgba(35, 19, 11, .28),
+        inset 0 1px 0 #fff;
+      font-family: Georgia, "Times New Roman", var(--font-display);
+      font-size: clamp(7.5px, 2.1vw, 10px);
+      font-weight: 700;
+      letter-spacing: .11em;
+      line-height: 1.3;
+      white-space: nowrap;
+      transform: translate(-50%, -50%) rotate(-2deg);
+    }
+
+    /* 蜡烛和火苗 */
+    .candles {
+      position: absolute;
+      bottom: 58.5%;
+      left: 50%;
+      z-index: 7;
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(7px, 2.8vw, 13px);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .candle {
+      position: relative;
+      display: block;
+      flex: none;
+      width: 11px;
+      height: calc(var(--h, 52px) + 30px);
+    }
+
+    .stick {
+      position: absolute;
+      right: 1px;
+      bottom: 0;
+      left: 1px;
+      z-index: 2;
+      display: block;
+      height: var(--h, 52px);
+      border-radius: 6px 6px 3px 3px;
+      background: repeating-linear-gradient(-30deg, var(--candle, #8dae9a) 0 4px, var(--stripe, #fff8ec) 4px 8px);
+      box-shadow:
+        inset -2px 0 0 rgba(104, 72, 63, .1),
+        inset 2px 0 0 rgba(255, 255, 255, .46);
+    }
+
+    .wick {
+      position: absolute;
+      bottom: calc(var(--h, 52px) - 1px);
+      left: 50%;
+      z-index: 3;
+      display: block;
+      width: 2px;
+      height: 6px;
+      border-radius: 2px;
+      background: #5e4032;
+      transform: translateX(-50%);
+    }
+
+    .flame {
+      position: absolute;
+      bottom: calc(var(--h, 52px) + 2px);
+      left: 50%;
+      z-index: 4;
+      display: block;
+      width: 15px;
+      height: 23px;
+      border-radius: 50% 50% 46% 46% / 68% 68% 32% 32%;
+      background: linear-gradient(180deg, #ffcf52 0%, #ffb13d 45%, #ff7a45 100%);
+      box-shadow: 0 0 10px rgba(255, 163, 65, .55);
+      opacity: 0;
+      transform: translateX(-50%) scale(.2);
+      transform-origin: 50% 92%;
+      transition: opacity .16s ease, transform .18s ease;
+    }
+
+    .flame::before {
+      content: "";
+      position: absolute;
+      bottom: 1px;
+      left: 50%;
+      width: 8px;
+      height: 14px;
+      border-radius: 50% 50% 46% 46% / 68% 68% 32% 32%;
+      background: linear-gradient(180deg, #fff9cc 0%, #ffe37d 65%, #ffb740 100%);
+      transform: translateX(-50%);
+    }
+
+    .flame::after {
+      content: "";
+      position: absolute;
+      inset: -8px -9px -5px;
+      z-index: -1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 185, 80, .4), transparent 66%);
+      filter: blur(3px);
+    }
+
+    .candles-lit .flame {
+      animation:
+        flame-in .55s var(--ease-bounce) var(--delay, 0s) both,
+        flame-flicker var(--flick, .9s) ease-in-out calc(var(--delay, 0s) + .55s) infinite alternate;
+    }
+
+    .is-blown .flame {
+      animation: none !important;
+      opacity: 0;
+      transform: translateX(-50%) scale(.12) translateY(-2px);
+    }
+
+    .smoke {
+      position: absolute;
+      bottom: calc(var(--h, 52px) + 5px);
+      left: 50%;
+      z-index: 5;
+      display: block;
+      width: 9px;
+      height: 9px;
+      margin-left: -4.5px;
+      border-radius: 50%;
+      background: rgba(78, 75, 78, .28);
+      filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .smoke::before,
+    .smoke::after {
+      content: "";
+      position: absolute;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .smoke::before {
+      top: 2px;
+      left: 6px;
+      transform: scale(.7);
+    }
+
+    .smoke::after {
+      top: 5px;
+      left: -5px;
+      transform: scale(.55);
+    }
+
+    .is-blown .smoke {
+      animation: smoke-rise 1.9s ease-out var(--smoke, 0s) forwards;
+    }
+
+    .is-blown .cake-button {
+      animation: cake-bump .55s var(--ease-bounce);
+    }
+
+    .cake-hint {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 8px 0 0;
+      padding: 9px 16px;
+      border: 1px solid rgba(192, 149, 93, .4);
+      border-radius: 999px;
+      color: #5f4e3d;
+      background: #fff6e6;
+      font-size: clamp(.9rem, 4vw, 1rem);
+      font-weight: 700;
+      letter-spacing: .04em;
+      line-height: 1.4;
+      animation: hint-breathe 2.4s ease-in-out infinite;
+    }
+
+    .wish-inline {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 370px;
+      margin: 12px auto 0;
+      padding: 2px 4px 0;
+    }
+
+    .wish-inline-kicker {
+      margin: 0;
+      color: #9a6a42;
+      font-family: Georgia, "Times New Roman", var(--font-display);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      line-height: 1.6;
+      text-indent: .24em;
+      text-transform: uppercase;
+    }
+
+    .wish-inline h2 {
+      margin: 2px 0 3px;
+      color: var(--accent);
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 6.5vw, 2rem);
+      font-weight: 900;
+      letter-spacing: .06em;
+      line-height: 1.25;
+      text-indent: .06em;
+    }
+
+    .wish-inline p:not(.wish-inline-kicker) {
+      margin: 0 0 14px;
+      color: var(--ink-soft);
+      font-size: .98rem;
+      line-height: 1.7;
+    }
+
+    .btn-soft {
+      min-height: 50px;
+      padding: 0 22px;
+      border: 1.5px solid #d9bd8f;
+      color: #2b405a;
+      background: #fff6e3;
+      box-shadow:
+        0 8px 20px rgba(94, 64, 35, .1),
+        inset 0 1px 0 #fff;
+      font-size: 16px;
+    }
+
+    .footer {
+      position: relative;
+      z-index: 2;
+      margin-top: clamp(24px, 6vw, 38px);
+      padding: 0 10px;
+      color: #7f6d5b;
+      font-size: 13px;
+      letter-spacing: .08em;
+      line-height: 1.9;
+      text-align: center;
+    }
+
+    .footer-hearts {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 7px;
+      color: #c18d53;
+      font-size: 12px;
+      letter-spacing: .16em;
+    }
+
+    .footer-hearts::before,
+    .footer-hearts::after {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(164, 123, 74, .5));
+    }
+
+    .footer-hearts::after { transform: scaleX(-1); }
+
+    .footer small {
+      display: block;
+      margin-top: 5px;
+      color: #8a7259;
+      font-family: Georgia, "Times New Roman", var(--font-display);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-indent: .22em;
+      text-transform: uppercase;
+    }
+
+    /* ========== 彩带 ========== */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -15vh;
+      left: var(--x, 50%);
+      display: block;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: confetti-fall var(--dur, 4s) cubic-bezier(.3, .12, .45, 1) var(--delay, 0s) both;
+    }
+
+    .confetti-piece.shape-rect {
+      width: var(--w, 8px);
+      height: var(--h, 14px);
+      border-radius: 2px;
+      background: var(--color, #d5a34c);
+      box-shadow: inset -1px -1px 0 rgba(74, 46, 18, .1);
+    }
+
+    .confetti-piece.shape-circle {
+      width: var(--w, 9px);
+      height: var(--h, 9px);
+      border-radius: 50%;
+      background: var(--color, #b55736);
+    }
+
+    .confetti-piece.shape-ribbon {
+      width: var(--w, 8px);
+      height: var(--h, 22px);
+      border-radius: 9px 9px 4px 4px;
+      background: var(--color, #2e4b6b);
+      clip-path: polygon(0 0, 100% 0, 92% 100%, 50% 82%, 8% 100%);
+    }
+
+    .confetti-piece.shape-capsule {
+      width: var(--w, 12px);
+      height: var(--h, 5px);
+      border-radius: 99px;
+      background: var(--color, #8dae9a);
+    }
+
+    .confetti-piece.is-emoji {
+      background: none;
+      font-size: var(--size, 18px);
+      line-height: 1;
+      filter: drop-shadow(0 3px 4px rgba(40, 24, 15, .18));
+    }
+
+    /* ========== 许愿成功 / 烟花 ========== */
+    .wish-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      opacity: 0;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(64, 94, 132, .46), transparent 50%),
+        radial-gradient(circle at 50% 86%, rgba(165, 98, 57, .3), transparent 54%),
+        linear-gradient(180deg, #111c2d 0%, #192a40 52%, #32261f 100%);
+      transition: opacity .35s ease;
+    }
+
+    .wish-overlay::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle, rgba(245, 224, 178, .62) 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(204, 220, 235, .4) 1.2px, transparent 1.7px),
+        radial-gradient(circle, rgba(202, 148, 103, .42) 1px, transparent 1.4px);
+      background-position: 19px 23px, 67px 53px, 41px 139px;
+      background-size: 97px 113px, 149px 167px, 211px 191px;
+      opacity: .5;
+      pointer-events: none;
+    }
+
+    .wish-overlay.is-visible { opacity: 1; }
+
+    .wish-overlay.is-closing { pointer-events: none; }
+
+    .wish-overlay:focus { outline: none; }
+
+    #fireworks {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .wish-card {
+      position: relative;
+      z-index: 2;
+      flex: none;
+      width: min(100%, 392px);
+      margin-top: auto;
+      padding: clamp(24px, 6vw, 32px) clamp(20px, 6vw, 30px) clamp(20px, 5vw, 26px);
+      border: 1px solid rgba(255, 255, 255, .84);
+      border-radius: 28px;
+      outline: 1px solid rgba(194, 154, 96, .4);
+      outline-offset: -9px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(231, 192, 125, .45), transparent 38%),
+        linear-gradient(180deg, #fffbf3 0%, #f5ead7 100%);
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, .42),
+        inset 0 2px 0 rgba(255, 255, 255, .9);
+      text-align: center;
+      outline: none;
+      opacity: 0;
+      transform: translateY(28px) scale(.94);
+      transition: opacity .42s ease, transform .55s var(--ease-bounce);
+      pointer-events: auto;
+    }
+
+    .wish-overlay.is-visible .wish-card {
+      opacity: 1;
+      transform: none;
+      transition-delay: .08s;
+    }
+
+    .wish-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: #3d5168;
+      background: rgba(38, 56, 78, .08);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 25px;
+      font-weight: 400;
+      line-height: 1;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .wish-close:hover { background: rgba(38, 56, 78, .14); }
+    .wish-close:active { transform: scale(.92); }
+
+    .wish-twinkle {
+      position: absolute;
+      display: block;
+      color: #e3b15a;
+      font-size: 18px;
+      line-height: 1;
+      pointer-events: none;
+      animation: twinkle 2.3s ease-in-out infinite;
+    }
+
+    .twinkle-a {
+      top: 22%;
+      left: 9%;
+      animation-delay: -.7s;
+    }
+
+    .twinkle-b {
+      top: 40%;
+      right: 8%;
+      color: #c58a67;
+      font-size: 15px;
+      animation-delay: -1.6s;
+    }
+
+    .twinkle-c {
+      bottom: 25%;
+      left: 7%;
+      color: #97b3a1;
+      font-size: 13px;
+      animation-delay: -2.1s;
+    }
+
+    .wish-icon {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 13px;
+      border-radius: 50%;
+      color: #f6d58d;
+      background: linear-gradient(145deg, #345575 0%, #203a58 55%, #152a43 100%);
+      box-shadow:
+        0 0 0 8px rgba(225, 183, 112, .26),
+        0 14px 28px rgba(18, 36, 58, .35),
+        inset 0 2px 0 rgba(255, 255, 255, .18);
+      font-size: 36px;
+      line-height: 1;
+      transform: rotate(-6deg);
+      animation: icon-float 3.2s ease-in-out infinite;
+    }
+
+    .wish-kicker {
+      margin: 0 0 3px;
+      color: #996a43;
+      font-family: Georgia, "Times New Roman", var(--font-display);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .28em;
+      line-height: 1.6;
+      text-indent: .28em;
+      text-transform: uppercase;
+    }
+
+    .wish-title {
+      margin: 0;
+      color: var(--accent);
+      font-family: var(--font-display);
+      font-size: clamp(2.15rem, 9vw, 2.7rem);
+      font-weight: 900;
+      letter-spacing: .09em;
+      line-height: 1.2;
+      text-indent: .09em;
+      text-shadow: 0 3px 0 #efdfc5;
+    }
+
+    .wish-desc {
+      max-width: 18em;
+      margin: 10px auto 21px;
+      color: #586270;
+      font-size: clamp(.98rem, 4vw, 1.07rem);
+      letter-spacing: .03em;
+      line-height: 1.8;
+      text-wrap: balance;
+    }
+
+    .wish-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 9px;
+    }
+
+    .wish-actions .btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 0 18px;
+      font-size: 19px;
+    }
+
+    .btn-ghost {
+      min-height: 46px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      color: #2b4460;
+      background: transparent;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: .03em;
+      line-height: 1.3;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .btn-ghost:hover { background: rgba(216, 191, 151, .36); }
+    .btn-ghost:active { transform: scale(.97); }
+
+    /* 微信等文件预览环境不会执行脚本时显示的提示 */
+    .noscript-tip {
+      position: fixed;
+      top: calc(10px + var(--safe-top));
+      left: 50%;
+      z-index: 130;
+      width: min(92vw, 430px);
+      padding: 10px 14px;
+      border: 1px solid #c9a467;
+      border-radius: 14px;
+      color: #3c4a5c;
+      background: #fff8e9;
+      box-shadow: 0 10px 30px rgba(15, 30, 48, .22);
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+      transform: translateX(-50%);
+    }
+
+    .noscript-tip strong {
+      display: block;
+      margin-bottom: 2px;
+      color: #9d4328;
+      font-size: 14px;
+    }
+
+    /* ========== 动画 ========== */
+    @keyframes gift-bob {
+      0%, 100% { transform: translateY(0) rotate(-1.3deg); }
+      50% { transform: translateY(-7px) rotate(1.3deg); }
+    }
+
+    @keyframes gift-hop {
+      0% { transform: translateY(0) scale(1); }
+      32% { transform: translateY(5px) scale(1.05, .94); }
+      64% { transform: translateY(-14px) scale(.98, 1.03); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes lid-fly {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+      24% { opacity: 1; transform: translate(0, -13px) rotate(-5deg); }
+      100% { opacity: 0; transform: translate(30px, -120px) rotate(25deg); }
+    }
+
+    @keyframes gift-shine {
+      0%, 58% { transform: translateX(0) rotate(18deg); }
+      86%, 100% { transform: translateX(440%) rotate(18deg); }
+    }
+
+    @keyframes gate-float {
+      0%, 100% { translate: 0 0; rotate: 0deg; }
+      50% { translate: 0 -8px; rotate: 5deg; }
+    }
+
+    @keyframes emoji-wiggle {
+      0%, 100% { transform: rotate(-6deg) translateY(0); }
+      50% { transform: rotate(6deg) translateY(-2px); }
+    }
+
+    @keyframes button-shine {
+      0%, 62% { transform: translateX(-125%); }
+      88%, 100% { transform: translateX(125%); }
+    }
+
+    @keyframes float-soft {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -9px; }
+    }
+
+    @keyframes flag-sway {
+      0%, 100% { transform: rotate(calc(var(--tilt, 0deg) - 3deg)); }
+      50% { transform: rotate(calc(var(--tilt, 0deg) + 3deg)); }
+    }
+
+    @keyframes hint-breathe {
+      0%, 100% { transform: translateY(0); box-shadow: 0 0 0 0 rgba(203, 160, 98, 0); }
+      50% { transform: translateY(-2px); box-shadow: 0 0 0 6px rgba(203, 160, 98, .09); }
+    }
+
+    @keyframes flame-in {
+      0% { opacity: 0; transform: translateX(-50%) scale(.2) rotate(-8deg); }
+      60% { opacity: 1; transform: translateX(-50%) scale(1.12) rotate(3deg); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(0deg); }
+    }
+
+    @keyframes flame-flicker {
+      from { transform: translateX(-50%) rotate(-3deg) scale(.94, 1.04); }
+      to { transform: translateX(-50%) rotate(3deg) scale(1.05, .96); }
+    }
+
+    @keyframes smoke-rise {
+      0% { opacity: 0; transform: translateY(0) scale(.7); }
+      18% { opacity: .72; }
+      100% { opacity: 0; transform: translateY(-56px) translateX(var(--drift, 6px)) scale(2); }
+    }
+
+    @keyframes cake-bump {
+      0% { transform: scale(1); }
+      34% { transform: translateY(3px) scale(1.025, .95); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -6vh, 0) rotate3d(1, .6, .25, var(--rot, 0deg));
+      }
+      7% { opacity: 1; }
+      86% { opacity: 1; }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--drift, 0px), 116vh, 0) rotate3d(1, .6, .25, calc(var(--rot, 0deg) + var(--spin, 360deg)));
+      }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: .35; transform: scale(.8) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.18) rotate(14deg); }
+    }
+
+    @keyframes icon-float {
+      0%, 100% { transform: rotate(-6deg) translateY(0); }
+      50% { transform: rotate(2deg) translateY(-4px); }
+    }
+
+    /* ========== 适配 ========== */
+    @media (hover: hover) {
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        filter: saturate(1.04);
+        box-shadow:
+          0 12px 0 rgba(13, 27, 44, .15),
+          0 22px 36px rgba(26, 45, 69, .3),
+          inset 0 2px 0 rgba(255, 255, 255, .16);
+      }
+
+      .btn-soft:hover {
+        transform: translateY(-1px);
+        background: #f8ead2;
+      }
+    }
+
+    @media (max-height: 740px) {
+      .hero { padding-top: calc(18px + var(--safe-top)); }
+      .hero-badge { padding: 6px 12px; font-size: 12.5px; }
+      .hero-kicker { margin-top: 14px; }
+      .hero-copy { margin-top: 9px; line-height: 1.7; }
+      .cake-card { margin-top: 16px; padding-top: 12px; }
+      .cake { width: min(76vw, 296px); width: min(76vw, 296px, 39svh); }
+      .footer { margin-top: 18px; }
+      .gate-card { padding-top: 20px; padding-bottom: 22px; }
+      .gate-copy { margin-bottom: 17px; }
+    }
+
+    @media (max-height: 610px) {
+      .hero-kicker { display: none; }
+      .gift-scene { height: 176px; }
+      .gate-title { font-size: 1.42rem; }
+      .gate-copy { margin-bottom: 14px; }
+      .cake-hint { margin-top: 5px; padding: 7px 13px; }
+      .wish-card { padding-top: 20px; padding-bottom: 16px; }
+      .wish-icon { width: 60px; height: 60px; margin-bottom: 8px; font-size: 29px; box-shadow: 0 0 0 6px rgba(225, 183, 112, .26), 0 10px 20px rgba(18, 36, 58, .32); }
+      .wish-desc { margin: 6px auto 13px; line-height: 1.65; }
+      .wish-actions { gap: 5px; }
+      .wish-actions .btn { min-height: 49px; }
+      .btn-ghost { min-height: 44px; padding: 5px 12px; }
+    }
+
+    @media (max-width: 350px) {
+      .headline .line-two { font-size: 2.7rem; }
+      .headline .line-one { font-size: 1.72rem; }
+      .hero-copy { font-size: .95rem; letter-spacing: .02em; line-height: 1.8; }
+      .gate { padding-right: 14px; padding-left: 14px; }
+      .gate-card { padding-right: 16px; padding-left: 16px; border-radius: 26px; }
+      .bunting { gap: 6px; }
+      .deco-c, .deco-d { display: none; }
+      .cake-card { padding-right: 10px; padding-left: 10px; }
+      .wish-overlay { padding-right: 12px; padding-left: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+      }
+
+      .gift,
+      .gate-float,
+      .bunting i,
+      .deco,
+      .btn-emoji,
+      .cake-hint,
+      .btn-primary::before,
+      .wish-twinkle,
+      .wish-icon {
+        animation: none !important;
+      }
+
+      .confetti-piece { display: none !important; }
+    }
+  </style>
+</head>
+<body class="is-locked">
+  <div class="page-bg" aria-hidden="true"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+  <noscript>
+    <div class="noscript-tip" role="note">
+      <strong>这个文件需要在手机浏览器里打开</strong>
+      微信的文件预览不会运行互动效果。请点右上角「···」→「用其他应用打开」，选择浏览器；或让发送者发网页链接。
+    </div>
+  </noscript>
+
+  <!-- 开场：拆礼物 -->
+  <section class="gate" id="gate" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <p class="gate-eyebrow">A Birthday Note For Dad</p>
+
+      <div class="gift-scene" aria-hidden="true">
+        <span class="gift-glow"></span>
+        <span class="gate-float gate-spark gift-spark-a">✦</span>
+        <span class="gate-float gate-tie gift-tie-a"></span>
+        <span class="gate-float gate-spark gift-spark-b">✦</span>
+        <span class="gate-float gate-spark gift-spark-c">✧</span>
+
+        <span class="gift">
+          <span class="gift-shadow"></span>
+          <span class="gift-body">
+            <span class="gift-tag">for dad</span>
+          </span>
+          <span class="gift-lid">
+            <span class="gift-bow">
+              <span class="bow-tail tail-left"></span>
+              <span class="bow-tail tail-right"></span>
+              <span class="bow-loop bow-left"></span>
+              <span class="bow-loop bow-right"></span>
+              <span class="bow-knot"></span>
+            </span>
+          </span>
+        </span>
+      </div>
+
+      <h1 class="gate-title" id="gateTitle">老爸，有一份小惊喜<br><span>等你亲手拆开</span></h1>
+      <p class="gate-copy">今天不只是一句生日快乐，<br>还有一点小仪式感。</p>
+      <button class="btn btn-primary gate-btn" id="openBtn" type="button" aria-describedby="gateHint">
+        <span class="btn-emoji" aria-hidden="true">🎁</span>
+        <span>点击拆礼物</span>
+      </button>
+      <p class="gate-hint" id="gateHint">轻点一下，给老爸的生日派对就开始啦</p>
+    </div>
+  </section>
+
+  <!-- 主页面 -->
+  <main class="party" id="party" aria-hidden="true">
+    <span class="deco deco-a" aria-hidden="true">✦</span>
+    <span class="deco deco-b" aria-hidden="true">✧</span>
+    <span class="deco deco-c" aria-hidden="true">❖</span>
+    <span class="deco deco-d" aria-hidden="true">✦</span>
+
+    <header class="hero">
+      <p class="hero-badge">
+        <span class="badge-star" aria-hidden="true">✦</span>
+        <span>今天的主角是老爸</span>
+        <span class="badge-star" aria-hidden="true">✦</span>
+      </p>
+      <p class="hero-kicker">Happy Birthday, Dad</p>
+      <h1 class="headline" id="heroTitle" tabindex="-1" aria-label="祝你生日快乐！">
+        <span class="line line-one" aria-hidden="true">祝你</span>
+        <span class="line line-two" aria-hidden="true">生日快乐！</span>
+      </h1>
+      <p class="hero-copy">老爸，愿你往后每一天都顺心自在。</p>
+    </header>
+
+    <section class="cake-card" id="cakeCard" aria-label="生日蛋糕">
+      <div class="bunting" aria-hidden="true">
+        <i style="--flag:#2e4a69;--tilt:-6deg;--d:-.2s"></i>
+        <i style="--flag:#dcb159;--tilt:3deg;--d:-.6s"></i>
+        <i style="--flag:#b8603d;--tilt:-3deg;--d:-1s"></i>
+        <i style="--flag:#8dae9a;--tilt:5deg;--d:-1.4s"></i>
+        <i style="--flag:#e7d4b2;--tilt:-5deg;--d:-.8s"></i>
+        <i style="--flag:#2e4a69;--tilt:4deg;--d:-1.2s"></i>
+        <i style="--flag:#b8603d;--tilt:6deg;--d:-.4s"></i>
+      </div>
+
+      <div class="cake-stage">
+        <button class="cake-button" id="cakeButton" type="button" aria-label="点击蛋糕，吹灭蜡烛">
+          <span class="cake" aria-hidden="true">
+            <span class="cake-plate"></span>
+
+            <span class="tier tier-bottom">
+              <span class="tier-icing"></span>
+              <span class="tier-drips"></span>
+              <span class="tier-sprinkles"></span>
+              <span class="tier-pearls"></span>
+              <span class="cake-medallion">BEST DAD</span>
+            </span>
+
+            <span class="tier tier-top">
+              <span class="tier-icing"></span>
+              <span class="tier-drips"></span>
+              <span class="tier-sprinkles"></span>
+              <span class="tier-pearls"></span>
+              <span class="cake-stars">
+                <span class="cake-star cake-star-left"></span>
+                <span class="cake-star cake-star-right"></span>
+              </span>
+            </span>
+
+            <span class="candles">
+              <span class="candle" style="--h:48px;--candle:#8dae9a;--stripe:#fff8ea;--delay:.04s;--flick:.86s;--drift:5px;--smoke:0s;">
+                <span class="flame"></span><span class="smoke"></span><span class="wick"></span><span class="stick"></span>
+              </span>
+              <span class="candle" style="--h:56px;--candle:#e0b25b;--stripe:#fff8ea;--delay:.14s;--flick:.94s;--drift:-4px;--smoke:.05s;">
+                <span class="flame"></span><span class="smoke"></span><span class="wick"></span><span class="stick"></span>
+              </span>
+              <span class="candle" style="--h:60px;--candle:#2d4868;--stripe:#e6c887;--delay:.24s;--flick:.82s;--drift:6px;--smoke:.1s;">
+                <span class="flame"></span><span class="smoke"></span><span class="wick"></span><span class="stick"></span>
+              </span>
+              <span class="candle" style="--h:54px;--candle:#b8603e;--stripe:#f6e5c9;--delay:.34s;--flick:.9s;--drift:-5px;--smoke:.15s;">
+                <span class="flame"></span><span class="smoke"></span><span class="wick"></span><span class="stick"></span>
+              </span>
+              <span class="candle" style="--h:46px;--candle:#f1e1c4;--stripe:#c98a4f;--delay:.44s;--flick:.88s;--drift:4px;--smoke:.2s;">
+                <span class="flame"></span><span class="smoke"></span><span class="wick"></span><span class="stick"></span>
+              </span>
+            </span>
+          </span>
+          <span class="cake-hint" id="cakeHint"><span aria-hidden="true">🕯️</span> 点一下蛋糕，吹灭蜡烛</span>
+        </button>
+
+        <div class="wish-inline" id="wishInline" hidden>
+          <p class="wish-inline-kicker">Wish Granted · For Dad</p>
+          <h2>许愿成功</h2>
+          <p>愿望已经交给星星保管啦，<br>老爸只管开心就好。</p>
+          <button class="btn btn-soft" id="replayBtn" type="button">再放一场烟花 <span aria-hidden="true">✦</span></button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-hearts" aria-hidden="true">✦ ❖ ✦</div>
+      <div>愿老爸 · 往后每一天 · 都顺心自在</div>
+      <small>With love, for dad</small>
+    </footer>
+  </main>
+
+  <!-- 许愿成功与烟花 -->
+  <div class="wish-overlay" id="wishOverlay" role="dialog" aria-modal="true" aria-labelledby="wishTitle" aria-describedby="wishDesc" tabindex="-1" hidden>
+    <canvas id="fireworks" aria-hidden="true"></canvas>
+    <section class="wish-card" id="wishCard" tabindex="-1">
+      <button class="wish-close" id="wishCloseBtn" type="button" aria-label="关闭许愿结果">×</button>
+      <span class="wish-twinkle twinkle-a" aria-hidden="true">✦</span>
+      <span class="wish-twinkle twinkle-b" aria-hidden="true">✧</span>
+      <span class="wish-twinkle twinkle-c" aria-hidden="true">✦</span>
+      <div class="wish-icon" aria-hidden="true">✦</div>
+      <p class="wish-kicker">Wish Granted · For Dad</p>
+      <h2 class="wish-title" id="wishTitle">许愿成功</h2>
+      <p class="wish-desc" id="wishDesc">愿望已经交给星星保管啦，<br>老爸只管开心就好。</p>
+      <div class="wish-actions">
+        <button class="btn btn-primary" id="wishAcceptBtn" type="button">
+          <span>收下愿望</span>
+          <span aria-hidden="true">✨</span>
+        </button>
+        <button class="btn-ghost" id="wishReplayBtn" type="button">再放一场烟花 <span aria-hidden="true">✦</span></button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ----------  DOM  ---------- */
+      const $ = (id) => document.getElementById(id);
+      const gate = $('gate');
+      const openBtn = $('openBtn');
+      const party = $('party');
+      const headline = $('heroTitle');
+      const cakeButton = $('cakeButton');
+      const cakeHint = $('cakeHint');
+      const wishInline = $('wishInline');
+      const replayBtn = $('replayBtn');
+      const overlay = $('wishOverlay');
+      const wishCard = $('wishCard');
+      const wishCloseBtn = $('wishCloseBtn');
+      const wishAcceptBtn = $('wishAcceptBtn');
+      const wishReplayBtn = $('wishReplayBtn');
+      const confettiLayer = $('confettiLayer');
+      const canvas = $('fireworks');
+      const ctx = canvas.getContext ? canvas.getContext('2d') : null;
+
+      /* ----------  状态与计时  ---------- */
+      const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let reduceMotion = motionQuery.matches;
+
+      let giftOpening = false;
+      let giftOpened = false;
+      let wished = false;
+      let overlayOpen = false;
+      let overlayClosing = false;
+      let confettiTimer = 0;
+      let openTimer = 0;
+      let candleTimer = 0;
+      let blowTimer = 0;
+      let overlayFocusTimer = 0;
+      let overlayHideTimer = 0;
+      let headlineFocusTimer = 0;
+
+      function timings() {
+        return reduceMotion
+          ? { gateOpen: 70, candles: 10, wishPanel: 70, focus: 20, fxDelay: 20, overlayHide: 20 }
+          : { gateOpen: 800, candles: 520, wishPanel: 680, focus: 260, fxDelay: 190, overlayHide: 340 };
+      }
+
+      const onMotionChange = (event) => { reduceMotion = event.matches; };
+      if (motionQuery.addEventListener) motionQuery.addEventListener('change', onMotionChange);
+      else if (motionQuery.addListener) motionQuery.addListener(onMotionChange);
+
+      /* ----------  拆礼物  ---------- */
+      function openGift() {
+        if (giftOpening) return;
+        giftOpening = true;
+        openBtn.disabled = true;
+        gate.classList.add('is-opening');
+        document.body.dataset.phase = 'opening';
+
+        window.clearTimeout(openTimer);
+        openTimer = window.setTimeout(() => {
+          gate.hidden = true;
+          gate.setAttribute('aria-hidden', 'true');
+          party.setAttribute('aria-hidden', 'false');
+          party.classList.add('is-revealed');
+          giftOpened = true;
+          document.body.classList.remove('is-locked');
+          document.body.dataset.phase = 'party';
+          window.scrollTo(0, 0);
+
+          burstConfetti(reduceMotion ? 0 : 88);
+          window.clearTimeout(candleTimer);
+          candleTimer = window.setTimeout(() => {
+            party.classList.add('candles-lit');
+          }, timings().candles);
+
+          window.clearTimeout(headlineFocusTimer);
+          if (reduceMotion) {
+            headline.focus({ preventScroll: true });
+          } else {
+            headlineFocusTimer = window.setTimeout(() => {
+              if (!overlayOpen) headline.focus({ preventScroll: true });
+            }, 340);
+          }
+        }, timings().gateOpen);
+      }
+
+      /* ----------  吹蜡烛  ---------- */
+      function blowCandles() {
+        if (!giftOpened || wished) return;
+        wished = true;
+        document.body.dataset.phase = 'wished';
+
+        window.clearTimeout(candleTimer);
+        window.clearTimeout(headlineFocusTimer);
+        party.classList.add('candles-lit', 'is-blown');
+        cakeButton.disabled = true;
+        cakeButton.setAttribute('aria-label', '蜡烛已经吹灭，许愿成功');
+        cakeHint.hidden = true;
+        wishInline.hidden = false;
+
+        window.clearTimeout(blowTimer);
+        blowTimer = window.setTimeout(openWishOverlay, timings().wishPanel);
+      }
+
+      /* ----------  彩带  ---------- */
+      const CONFETTI_COLORS = ['#d5a34c', '#21405f', '#b65a37', '#8eae9a', '#e7d2aa', '#d27f58', '#6e8cae', '#f0c978'];
+      const CONFETTI_EMOJI = ['🎉', '✨', '⭐', '🎊', '🏅'];
+      const CONFETTI_SHAPES = ['shape-rect', 'shape-circle', 'shape-ribbon', 'shape-capsule'];
+
+      function clearConfetti() {
+        window.clearTimeout(confettiTimer);
+        while (confettiLayer.firstChild) confettiLayer.removeChild(confettiLayer.firstChild);
+      }
+
+      function burstConfetti(count) {
+        clearConfetti();
+        if (reduceMotion || count <= 0) return;
+
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 0; i < count; i += 1) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti-piece';
+          piece.style.setProperty('--x', `${(Math.random() * 100).toFixed(1)}%`);
+          piece.style.setProperty('--delay', `${(Math.random() * 0.55).toFixed(2)}s`);
+          piece.style.setProperty('--dur', `${(3.3 + Math.random() * 1.8).toFixed(2)}s`);
+          piece.style.setProperty('--drift', `${Math.round(Math.random() * 170 - 85)}px`);
+          piece.style.setProperty('--rot', `${Math.round(Math.random() * 360)}deg`);
+          piece.style.setProperty('--spin', `${Math.round(480 + Math.random() * 900)}deg`);
+
+          if (i % 9 === 0) {
+            piece.classList.add('is-emoji');
+            piece.textContent = CONFETTI_EMOJI[Math.floor(Math.random() * CONFETTI_EMOJI.length)];
+            piece.style.setProperty('--size', `${Math.round(13 + Math.random() * 8)}px`);
+          } else {
+            const shape = CONFETTI_SHAPES[Math.floor(Math.random() * CONFETTI_SHAPES.length)];
+            let width = 6 + Math.random() * 6;
+            let height = width;
+
+            if (shape === 'shape-rect') height = width * (1.4 + Math.random() * 0.65);
+            if (shape === 'shape-ribbon') { width = 6 + Math.random() * 3; height = 18 + Math.random() * 10; }
+            if (shape === 'shape-capsule') { width = 10 + Math.random() * 8; height = 4.5 + Math.random() * 2; }
+
+            piece.classList.add(shape);
+            piece.style.setProperty('--w', `${width.toFixed(1)}px`);
+            piece.style.setProperty('--h', `${height.toFixed(1)}px`);
+            piece.style.setProperty('--color', CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)]);
+          }
+
+          fragment.appendChild(piece);
+        }
+
+        confettiLayer.appendChild(fragment);
+        confettiTimer = window.setTimeout(clearConfetti, 6200);
+      }
+
+      /* ----------  烟花  ---------- */
+      const TAU = Math.PI * 2;
+      const fx = {
+        raf: 0,
+        timers: new Set(),
+        rockets: [],
+        particles: [],
+        last: 0,
+        W: 0,
+        H: 0,
+        dpr: 1
+      };
+
+      const FIREWORK_SHOTS = [
+        { x: .50, y: .28, delay: 0,    colors: ['#f4c15d', '#c9693e', '#fff0c9'] },
+        { x: .23, y: .55, delay: 240,  colors: ['#86d6c0', '#e8b75c', '#f4f1e4'] },
+        { x: .77, y: .47, delay: 480,  colors: ['#e78a5f', '#f6d27b', '#fff6dd'] },
+        { x: .33, y: .84, delay: 760,  colors: ['#e9a95e', '#8ebfe0', '#f7ecd4'] },
+        { x: .68, y: .74, delay: 1030, colors: ['#8fb6d9', '#f0c568', '#f4a77d'] },
+        { x: .50, y: .48, delay: 1320, colors: ['#f6d07a', '#7fcab4', '#f0e2c8'] },
+        { x: .14, y: .70, delay: 1600, colors: ['#f0b55a', '#d97753', '#fff1d7'] },
+        { x: .86, y: .64, delay: 1840, colors: ['#79d0be', '#a9c4e6', '#f4d07e'] }
+      ];
+
+      function addFxTimer(fn, delay) {
+        const id = window.setTimeout(() => {
+          fx.timers.delete(id);
+          fn();
+        }, delay);
+        fx.timers.add(id);
+        return id;
+      }
+
+      function clearCanvas() {
+        if (!ctx) return;
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      }
+
+      function clearFx() {
+        if (fx.raf) {
+          window.cancelAnimationFrame(fx.raf);
+          fx.raf = 0;
+        }
+        fx.timers.forEach((id) => window.clearTimeout(id));
+        fx.timers.clear();
+        fx.rockets.length = 0;
+        fx.particles.length = 0;
+        clearCanvas();
+      }
+
+      function sizeCanvas() {
+        if (!ctx) return;
+        const rect = canvas.getBoundingClientRect();
+        fx.W = Math.max(1, rect.width || window.innerWidth);
+        fx.H = Math.max(1, rect.height || window.innerHeight);
+        fx.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(fx.W * fx.dpr);
+        canvas.height = Math.round(fx.H * fx.dpr);
+        ctx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+      }
+
+      function getSkyBounds() {
+        const overlayStyle = window.getComputedStyle(overlay);
+        const paddingBottom = parseFloat(overlayStyle.paddingBottom) || 0;
+        const cardTop = fx.H - paddingBottom - wishCard.offsetHeight;
+        const top = fx.H * 0.095;
+        const bottom = Math.min(fx.H * 0.52, Math.max(fx.H * 0.25, cardTop - 24));
+        return { top, bottom: Math.max(bottom, top + 56) };
+      }
+
+      function launchRocket(shot) {
+        if (!overlayOpen) return;
+
+        const W = fx.W;
+        const H = fx.H;
+        const sky = getSkyBounds();
+        const targetX = Math.min(W - 34, Math.max(34, W * shot.x));
+        const targetY = sky.top + (sky.bottom - sky.top) * shot.y;
+        const startX = Math.min(W - 22, Math.max(22, targetX + (Math.random() - .5) * W * .16));
+
+        fx.rockets.push({
+          startX,
+          startY: H + 6,
+          targetX,
+          targetY,
+          x: startX,
+          y: H + 6,
+          start: performance.now(),
+          duration: reduceMotion ? 360 : 620 + Math.random() * 240,
+          colors: shot.colors
+        });
+      }
+
+      function explode(x, y, colors) {
+        const scale = Math.min(Math.max(fx.W / 360, .9), 1.6);
+        const count = reduceMotion ? 30 : Math.floor(58 + Math.random() * 28);
+        const makeRing = Math.random() < .48;
+
+        for (let i = 0; i < count; i += 1) {
+          const angle = Math.random() * TAU;
+          const isRing = makeRing && i % 3 === 0;
+          const speed = (isRing ? 3.5 + Math.random() * .5 : .6 + Math.random() * 4.1) * scale;
+          const maxLife = (reduceMotion ? 36 : 54) + Math.random() * (reduceMotion ? 24 : 44);
+          const color = i % 6 === 0 ? '#fff5df' : colors[Math.floor(Math.random() * colors.length)];
+
+          fx.particles.push({
+            x,
+            y,
+            px: x - Math.cos(angle) * speed,
+            py: y - Math.sin(angle) * speed,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            gravity: .034 + Math.random() * .016,
+            drag: .984 + Math.random() * .008,
+            life: 0,
+            maxLife,
+            color,
+            size: 1.05 + Math.random() * 1.9,
+            sparkle: i % 4 === 0,
+            twinkle: Math.random() < .3 ? 1 : 0,
+            phase: Math.random() * TAU
+          });
+        }
+      }
+
+      function drawFrame(now) {
+        if (!ctx || !overlayOpen) {
+          fx.raf = 0;
+          return;
+        }
+
+        const dt = Math.min(2.3, Math.max(.2, (now - fx.last) / 16.667));
+        fx.last = now;
+
+        clearCanvas();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+
+        /* 上升的烟花弹 */
+        for (let i = fx.rockets.length - 1; i >= 0; i -= 1) {
+          const rocket = fx.rockets[i];
+          const progress = (now - rocket.start) / rocket.duration;
+
+          if (progress >= 1) {
+            explode(rocket.targetX, rocket.targetY, rocket.colors);
+            fx.rockets.splice(i, 1);
+            continue;
+          }
+
+          const p = Math.max(0, progress);
+          const ease = 1 - Math.pow(1 - p, 2);
+          const nextX = rocket.startX + (rocket.targetX - rocket.startX) * ease;
+          const nextY = rocket.startY + (rocket.targetY - rocket.startY) * ease;
+
+          ctx.globalAlpha = .86;
+          ctx.strokeStyle = 'rgba(255, 243, 218, .8)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(rocket.x, rocket.y);
+          ctx.lineTo(nextX, nextY);
+          ctx.stroke();
+
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#fff5db';
+          ctx.beginPath();
+          ctx.arc(nextX, nextY, 2, 0, TAU);
+          ctx.fill();
+
+          rocket.x = nextX;
+          rocket.y = nextY;
+        }
+
+        /* 烟花粒子 */
+        for (let i = fx.particles.length - 1; i >= 0; i -= 1) {
+          const particle = fx.particles[i];
+          particle.life += dt;
+
+          if (particle.life >= particle.maxLife) {
+            fx.particles.splice(i, 1);
+            continue;
+          }
+
+          const drag = Math.pow(particle.drag, dt);
+          particle.vx *= drag;
+          particle.vy = particle.vy * drag + particle.gravity * dt;
+          particle.px = particle.x;
+          particle.py = particle.y;
+          particle.x += particle.vx * dt;
+          particle.y += particle.vy * dt;
+
+          const lifeT = particle.life / particle.maxLife;
+          let alpha = 1 - lifeT;
+          alpha *= Math.min(1, .3 + particle.life * .32);
+
+          if (particle.twinkle && Math.sin(particle.life * .6 + particle.phase) < -.35) {
+            alpha *= .28;
+          }
+
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.strokeStyle = particle.color;
+          ctx.lineWidth = particle.size * (1 - lifeT * .35);
+          ctx.beginPath();
+          ctx.moveTo(particle.px, particle.py);
+          ctx.lineTo(particle.x, particle.y);
+          ctx.stroke();
+
+          if (particle.sparkle) {
+            ctx.globalAlpha = Math.max(0, alpha * .95);
+            ctx.fillStyle = particle.color;
+            ctx.beginPath();
+            ctx.arc(particle.x, particle.y, particle.size * .85, 0, TAU);
+            ctx.fill();
+          }
+        }
+
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+
+        if (fx.rockets.length === 0 && fx.particles.length === 0 && fx.timers.size === 0) {
+          fx.raf = 0;
+          clearCanvas();
+          return;
+        }
+
+        fx.raf = window.requestAnimationFrame(drawFrame);
+      }
+
+      function startFireworks() {
+        if (!ctx || !overlayOpen) return;
+
+        clearFx();
+        clearConfetti();
+        sizeCanvas();
+
+        FIREWORK_SHOTS.forEach((shot) => {
+          const delay = reduceMotion ? shot.delay * .25 : shot.delay;
+          addFxTimer(() => launchRocket(shot), delay);
+        });
+
+        fx.last = performance.now();
+        fx.raf = window.requestAnimationFrame(drawFrame);
+      }
+
+      /* ----------  许愿成功浮层  ---------- */
+      function openWishOverlay() {
+        if (overlayOpen || !wished) return;
+
+        window.clearTimeout(overlayHideTimer);
+        window.clearTimeout(overlayFocusTimer);
+        overlay.hidden = false;
+        overlay.classList.remove('is-closing');
+        overlayOpen = true;
+        overlayClosing = false;
+        void overlay.offsetWidth;
+        overlay.classList.add('is-visible');
+        document.body.classList.add('is-locked');
+        clearConfetti();
+        clearFx();
+
+        if ('inert' in party) party.inert = true;
+
+        if (ctx) {
+          addFxTimer(startFireworks, timings().fxDelay);
+        }
+
+        overlayFocusTimer = window.setTimeout(() => {
+          if (overlayOpen && !overlay.contains(document.activeElement)) {
+            overlay.focus({ preventScroll: true });
+          }
+        }, timings().focus);
+      }
+
+      function closeWishOverlay() {
+        if (!overlayOpen || overlayClosing) return;
+
+        overlayOpen = false;
+        overlayClosing = true;
+        window.clearTimeout(overlayFocusTimer);
+        clearFx();
+        clearConfetti();
+        overlay.classList.remove('is-visible');
+        overlay.classList.add('is-closing');
+
+        window.clearTimeout(overlayHideTimer);
+        overlayHideTimer = window.setTimeout(() => {
+          overlay.hidden = true;
+          overlay.classList.remove('is-closing');
+          overlayClosing = false;
+          document.body.classList.remove('is-locked');
+
+          if ('inert' in party) party.inert = false;
+
+          if (!wishInline.hidden) {
+            const rect = replayBtn.getBoundingClientRect();
+            if (rect.top < 16 || rect.bottom > window.innerHeight - 24) {
+              replayBtn.scrollIntoView({
+                block: 'center',
+                behavior: reduceMotion ? 'auto' : 'smooth'
+              });
+            }
+            replayBtn.focus({ preventScroll: true });
+          }
+        }, timings().overlayHide);
+      }
+
+      /* ----------  事件绑定  ---------- */
+      openBtn.addEventListener('click', openGift);
+      cakeButton.addEventListener('click', blowCandles);
+      replayBtn.addEventListener('click', openWishOverlay);
+
+      wishReplayBtn.addEventListener('click', () => {
+        if (overlayOpen) startFireworks();
+      });
+
+      wishCloseBtn.addEventListener('click', closeWishOverlay);
+      wishAcceptBtn.addEventListener('click', closeWishOverlay);
+
+      document.addEventListener('keydown', (event) => {
+        if (overlayOpen && event.key === 'Escape') {
+          event.preventDefault();
+          closeWishOverlay();
+        }
+      });
+
+      overlay.addEventListener('keydown', (event) => {
+        if (!overlayOpen) return;
+
+        if (event.key !== 'Tab') return;
+
+        const focusables = Array.from(overlay.querySelectorAll('button:not([disabled])')).filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        const inside = focusables.includes(active);
+
+        if (event.shiftKey) {
+          if (!inside || active === first) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (!inside || active === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (overlayOpen && fx.raf && ctx) sizeCanvas();
+      });
+    })();
+  </script>
+</body>
+</html>
